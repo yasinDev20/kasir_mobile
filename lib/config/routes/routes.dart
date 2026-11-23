@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kasir_mobile/config/routes/app_shell.dart';
 import 'package:kasir_mobile/config/routes/route_paths.dart';
+import 'package:kasir_mobile/features/products/domain/entities/product_entity.dart';
 import 'package:kasir_mobile/features/products/presentation/pages/product_detail_page.dart';
 import 'package:kasir_mobile/features/products/presentation/pages/transaction_detail.dart';
 import 'package:kasir_mobile/features/products/presentation/pages/transaction_page.dart';
@@ -11,10 +12,13 @@ class MyRouter {
   static final GoRouter router = GoRouter(
     routes: <RouteBase>[
       GoRoute(
-        path: RoutePaths.productDetail,
-        name: RoutePaths.productDetail,
-        builder: (BuildContext context, GoRouterState state) {
-          return const ProductDetailPage(pageMode: Mode.edit);
+        path: RoutePaths.editProduct,
+        name: RoutePaths.editProduct,
+        builder: (context, state) {
+          return ProductDetailPage(
+            pageMode: Mode.edit,
+            product: state.extra as ProductEntity,
+          );
         },
       ),
 

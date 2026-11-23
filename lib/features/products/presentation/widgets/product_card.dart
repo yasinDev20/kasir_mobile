@@ -1,10 +1,17 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kasir_mobile/config/routes/route_paths.dart';
+import 'package:kasir_mobile/core/helpers/currency_formatter.dart';
+import 'package:kasir_mobile/features/products/domain/entities/product_entity.dart';
 
 class ProductCard extends StatelessWidget {
-  const new({super.key});
+  final ProductEntity product;
+  final void Function(ProductEntity product) onAdd;
+
+  const new({super.key, required this.product, required this.onAdd});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +35,7 @@ class ProductCard extends StatelessWidget {
                       child: IconButton.filledTonal(
                         onPressed: () {
                           context.pop();
-                          context.push(RoutePaths.productDetail);
+                          context.push(RoutePaths.editProduct, extra: product);
                         },
                         icon: Icon(Icons.edit),
                       ),
@@ -41,7 +48,7 @@ class ProductCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        'Dimsum mentai',
+                        product.name,
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                     ),
@@ -54,9 +61,11 @@ class ProductCard extends StatelessWidget {
                     SizedBox(height: 16),
                     //Add Button
                     FilledButton.icon(
-                      onPressed: () {},
                       icon: const Icon(Icons.add),
                       label: const Text('Tambah produk'),
+                      onPressed: () {
+                        onAdd(product);
+                      },
                     ),
                   ],
                 ),
@@ -76,7 +85,7 @@ class ProductCard extends StatelessWidget {
             //image
             ClipRRect(
               borderRadius: BorderRadiusGeometry.circular(8),
-              child: Image.asset('assets/images/dimsum.png'),
+              child: Image.file(File(product.imagePath!)),
             ),
 
             //detail
@@ -87,7 +96,7 @@ class ProductCard extends StatelessWidget {
                 spacing: 8,
                 children: [
                   Text(
-                    'Dimsum original',
+                    product.name,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyMedium,
@@ -99,7 +108,7 @@ class ProductCard extends StatelessWidget {
                       SvgPicture.asset('assets/icons/PiMoneyWavy.svg'),
                       Flexible(
                         child: Text(
-                          'Rp12.000',
+                          CurrencyFormatter.rupiah(product.price),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall,
@@ -114,7 +123,7 @@ class ProductCard extends StatelessWidget {
                       SvgPicture.asset('assets/icons/SlBookOpen.svg'),
                       Flexible(
                         child: Text(
-                          'Dimsum original 3 pcs dengan saus sachet',
+                          product.notes,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall,

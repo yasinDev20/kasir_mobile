@@ -3,7 +3,8 @@ import 'package:kasir_mobile/core/helpers/database.dart';
 import 'package:kasir_mobile/features/products/data/datasources/local_datasource.dart';
 import 'package:kasir_mobile/features/products/data/repositories/repo_impl.dart';
 import 'package:kasir_mobile/features/products/domain/repositories/repo.dart';
-import 'package:kasir_mobile/features/products/domain/usecases/add_transaction.dart';
+import 'package:kasir_mobile/features/products/domain/usecases/get_sales_summary.dart';
+import 'package:kasir_mobile/features/products/presentation/bloc/products_bloc.dart';
 import 'package:sqflite/sqflite.dart';
 
 var sl = GetIt.instance;
@@ -23,7 +24,9 @@ Future<void> injectionInit() async {
     () => ProductRepoImpl(localDatasource: sl()),
   );
 
-  sl.registerLazySingleton(
-    () => AddTransactionUseCase(repo: sl()), //diisi AuthRepositoryImpl
-  );
+  // sl.registerLazySingleton(
+  //   () => GetSalesSummary(repo: sl()), //diisi AuthRepositoryImpl
+  // );
+
+  sl.registerFactory(() => ProductsBloc(productRepo: sl()));
 }
