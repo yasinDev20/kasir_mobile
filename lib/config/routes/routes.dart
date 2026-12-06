@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kasir_mobile/config/routes/app_shell.dart';
 import 'package:kasir_mobile/config/routes/route_paths.dart';
 import 'package:kasir_mobile/features/products/domain/entities/product_entity.dart';
+import 'package:kasir_mobile/features/products/domain/entities/transaction_entity.dart';
 import 'package:kasir_mobile/features/products/presentation/pages/product_detail_page.dart';
 import 'package:kasir_mobile/features/products/presentation/pages/transaction_detail.dart';
 import 'package:kasir_mobile/features/products/presentation/pages/transaction_page.dart';
@@ -16,7 +17,7 @@ class MyRouter {
         name: RoutePaths.editProduct,
         builder: (context, state) {
           return ProductDetailPage(
-            pageMode: Mode.edit,
+            pageMode: PageMode.edit,
             product: state.extra as ProductEntity,
           );
         },
@@ -44,7 +45,9 @@ class MyRouter {
               GoRoute(
                 path: RoutePaths.transactionDetail,
                 name: RoutePaths.transactionDetail,
-                builder: (context, state) => TransactionDetail(),
+                builder: (context, state) => TransactionDetail(
+                  transaction: state.extra as TransactionEntity,
+                ),
               ),
             ],
           ),
@@ -53,7 +56,7 @@ class MyRouter {
             path: RoutePaths.addProduct,
             name: RoutePaths.addProduct,
             builder: (context, state) {
-              return ProductDetailPage(pageMode: Mode.add);
+              return ProductDetailPage(pageMode: PageMode.add);
             },
           ),
         ],

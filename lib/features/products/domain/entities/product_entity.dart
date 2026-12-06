@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 
 class ProductEntity extends Equatable {
   final String? id;
-  final String?  imagePath;
+  final String? imagePath;
   final String name;
   final int price;
   final String notes;

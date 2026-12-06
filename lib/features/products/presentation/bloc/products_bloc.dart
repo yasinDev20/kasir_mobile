@@ -15,13 +15,29 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
   ProductsBloc({required ProductRepo productRepo}) : super(ProductsState()) {
     _productRepo = productRepo;
     on<GetProductsEvent>((event, emit) async {
-      final result = await _productRepo.getProducts();
+      if (state.status == ProductsStatus.loading || !state.hasMore) return;
+      emit(state.copyWith(status: ProductsStatus.loading));
+
+      const limit = 10;
+
+      final result = await _productRepo.getProducts(
+        limit: limit,
+        offset: state.offset,
+      );
 
       result.fold(
         (l) => emit(state.copyWith(failure: l, status: ProductsStatus.failure)),
-        (r) => emit(
-          state.copyWith(status: ProductsStatus.getProducts, products: r),
-        ),
+        (newProducts) {
+          emit(
+            state.copyWith(
+              products: [...state.products, ...newProducts],
+              offset: state.offset + newProducts.length,
+              // isLoading: false,
+              status: ProductsStatus.getProducts,
+              hasMore: newProducts.length == limit,
+            ),
+          );
+        },
       );
     });
 
@@ -34,7 +50,17 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
 
       result.fold(
         (l) => emit(state.copyWith(failure: l, status: ProductsStatus.failure)),
-        (r) => emit(state.copyWith(status: ProductsStatus.addProduct)),
+        (r) {
+          emit(
+            state.copyWith(
+              status: ProductsStatus.addProduct,
+              products: [],
+              offset: 0,
+              hasMore: true,
+            ),
+          );
+          add(GetProductsEvent());
+        },
       );
     });
 
@@ -47,7 +73,56 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
 
       result.fold(
         (l) => emit(state.copyWith(failure: l, status: ProductsStatus.failure)),
-        (r) => emit(state.copyWith(status: ProductsStatus.editProduct)),
+        (r) {
+          emit(
+            state.copyWith(
+              status: ProductsStatus.editProduct,
+              products: [],
+              offset: 0,
+              hasMore: true,
+            ),
+          );
+          add(GetProductsEvent());
+        },
+      );
+    });
+
+    on<DeleteProductEvent>((event, emit) async {
+      emit(state.copyWith(status: ProductsStatus.loading));
+      final result = await _productRepo.deleteProduct(event.product);
+
+      result.fold(
+        (l) => emit(
+          state.copyWith(
+            failure: l,
+            status: ProductsStatus.failure,
+            products: [],
+            offset: 0,
+            hasMore: true,
+          ),
+        ),
+        (r) {
+          emit(
+            state.copyWith(
+              status: ProductsStatus.deleteProduct,
+              products: [],
+              offset: 0,
+              hasMore: true,
+            ),
+          );
+          add(GetProductsEvent());
+        },
+      );
+    });
+
+    on<AddTransactionEvent>((event, emit) async {
+      emit(state.copyWith(status: ProductsStatus.loading));
+
+      final result = await _productRepo.addTransaction(event.transaction);
+
+      result.fold(
+        (l) => emit(state.copyWith(status: ProductsStatus.failure, failure: l)),
+        (r) => emit(state.copyWith(status: ProductsStatus.addTransaction)),
       );
     });
   }

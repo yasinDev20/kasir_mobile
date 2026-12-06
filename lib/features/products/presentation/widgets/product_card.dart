@@ -1,18 +1,29 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kasir_mobile/config/routes/route_paths.dart';
 import 'package:kasir_mobile/core/helpers/currency_formatter.dart';
 import 'package:kasir_mobile/features/products/domain/entities/product_entity.dart';
+import 'package:kasir_mobile/features/products/domain/entities/transaction_item_entity.dart';
+import 'package:uuid/uuid.dart';
 
-class ProductCard extends StatelessWidget {
+class ProductCard extends StatefulWidget {
   final ProductEntity product;
-  final void Function(ProductEntity product) onAdd;
+  final void Function(TransactionItemEntity transactionItem) onAdd;
 
   const new({super.key, required this.product, required this.onAdd});
 
+  @override
+  State<ProductCard> createState() => _ProductCardState();
+}
+
+class _ProductCardState extends State<ProductCard> {
+  final TextEditingController quantityController = TextEditingController(
+    text: '1',
+  );
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -35,7 +46,10 @@ class ProductCard extends StatelessWidget {
                       child: IconButton.filledTonal(
                         onPressed: () {
                           context.pop();
-                          context.push(RoutePaths.editProduct, extra: product);
+                          context.push(
+                            RoutePaths.editProduct,
+                            extra: widget.product,
+                          );
                         },
                         icon: Icon(Icons.edit),
                       ),
@@ -48,13 +62,17 @@ class ProductCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        product.name,
+                        widget.product.name,
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                     ),
 
                     //Textfield
                     TextField(
+                      inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                      controller: quantityController,
                       decoration: InputDecoration(border: OutlineInputBorder()),
                     ),
 
@@ -62,9 +80,19 @@ class ProductCard extends StatelessWidget {
                     //Add Button
                     FilledButton.icon(
                       icon: const Icon(Icons.add),
-                      label: const Text('Tambah produk'),
+                      label: const Text('Masukkan produk'),
                       onPressed: () {
-                        onAdd(product);
+                        final transactionItem = TransactionItemEntity(
+                          id: Uuid().v7(),
+                          transactionId: null,
+                          productId: widget.product.id!,
+                          productName: widget.product.name,
+                          quantity: int.parse(quantityController.text),
+                          price: widget.product.price,
+                          createdAt: DateTime.now(),
+                          updatedAt: DateTime.now(),
+                        );
+                        widget.onAdd(transactionItem);
                       },
                     ),
                   ],
@@ -85,7 +113,7 @@ class ProductCard extends StatelessWidget {
             //image
             ClipRRect(
               borderRadius: BorderRadiusGeometry.circular(8),
-              child: Image.file(File(product.imagePath!)),
+              child: Image.file(File(widget.product.imagePath!)),
             ),
 
             //detail
@@ -96,7 +124,7 @@ class ProductCard extends StatelessWidget {
                 spacing: 8,
                 children: [
                   Text(
-                    product.name,
+                    widget.product.name,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyMedium,
@@ -108,7 +136,7 @@ class ProductCard extends StatelessWidget {
                       SvgPicture.asset('assets/icons/PiMoneyWavy.svg'),
                       Flexible(
                         child: Text(
-                          CurrencyFormatter.rupiah(product.price),
+                          CurrencyFormatter.rupiah(widget.product.price),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall,
@@ -123,7 +151,7 @@ class ProductCard extends StatelessWidget {
                       SvgPicture.asset('assets/icons/SlBookOpen.svg'),
                       Flexible(
                         child: Text(
-                          product.notes,
+                          widget.product.notes,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall,

@@ -1,0 +1,58 @@
+{
+  "appName": "Kasir Mobile",
+  "products": "Produk",
+  "addProduct": "Tambah produk",
+  "editProduct": "Edit produk",
+  "deleteProduct": "Hapus produk",
+  "productName": "Nama produk",
+  "price": "Harga",
+  "save": "Simpan",
+  "cancel": "Batal",
+  "success": "Berhasil",
+  "failed": "Gagal",
+  "productAdded": "Produk berhasil ditambahkan",
+  "productUpdated": "Produk berhasil diperbarui",
+  "productDeleted": "Produk berhasil dihapus",
+
+  "platformError": "Kesalahan platform ({code})",
+  "@platformError": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "noInternet": "Tidak ada koneksi internet. Silakan periksa jaringan Anda dan coba lagi.",
+  "connectionTimeout": "Koneksi melebihi batas waktu. Silakan coba lagi.",
+  "invalidCredential": "Email atau kata sandi tidak valid.",
+  "invalidToken": "Sesi Anda tidak valid. Silakan masuk kembali.",
+  "tokenExpired": "Sesi Anda telah berakhir. Silakan masuk kembali.",
+  "accountDisabled": "Akun Anda telah dinonaktifkan. Silakan hubungi dukungan.",
+  "emailAlreadyInUse": "Alamat email ini sudah digunakan.",
+  "userNotFound": "Pengguna tidak ditemukan.",
+  "userCancelled": "Proses masuk dibatalkan.",
+  "emailNotVerified": "Silakan verifikasi alamat email Anda sebelum masuk.",
+  "weakPassword": "Kata sandi Anda terlalu lemah. Silakan gunakan kata sandi yang lebih kuat.",
+  "providerDisabled": "Metode masuk ini sedang tidak tersedia.",
+  "authenticationFailed": "Autentikasi gagal. Silakan coba lagi.",
+  "permissionDenied": "Anda tidak memiliki izin untuk melakukan tindakan ini.",
+  "cameraPermissionDenied": "Izin kamera diperlukan untuk menggunakan fitur ini.",
+  "storagePermissionDenied": "Izin penyimpanan diperlukan untuk mengakses file.",
+  "locationPermissionDenied": "Izin lokasi diperlukan untuk menggunakan fitur ini.",
+  "duplicateData": "Data ini sudah ada.",
+  "dataInUse": "Data ini sedang digunakan dan tidak dapat dihapus.",
+  "invalidFormat": "Format data tidak valid.",
+  "invalidInput": "Input yang diberikan tidak valid.",
+  "invalidData": "Data yang diberikan tidak valid. Mungkin data yang Anda pilih sudah dihapus.",
+  "cacheNotFound": "Tidak ada data lokal yang ditemukan.",
+  "cacheWriteFailed": "Gagal menyimpan data secara lokal.",
+  "internalServerError": "Terjadi kesalahan pada server. Silakan coba lagi nanti.",
+  "serviceUnavailable": "Layanan sedang tidak tersedia. Silakan coba lagi nanti.",
+  "databaseError": "Permintaan tidak dapat diproses karena terjadi kesalahan pada database.",
+  "unauthorized": "Anda tidak memiliki wewenang untuk melakukan tindakan ini.",
+  "fileNotFound": "File yang diminta tidak ditemukan.",
+  "fileTooLarge": "Ukuran file yang dipilih melebihi batas maksimum.",
+  "unsupportedFileType": "Jenis file yang dipilih tidak didukung.",
+  "storageError": "Tidak dapat mengakses penyimpanan file. Silakan coba lagi nanti.",
+  "unknownError": "Terjadi kesalahan. Silakan coba lagi."
+}

@@ -19,7 +19,10 @@ abstract class ProductRepo {
   Future<Either<Failure, Unit>> deleteTransaction(String id);
 
   Future<Either<Failure, ProductEntity>> getProduct(String id);
-  Future<Either<Failure, List<ProductEntity>>> getProducts();
+  Future<Either<Failure, List<ProductEntity>>> getProducts({
+    required int limit,
+    required int offset,
+  });
   Future<Either<Failure, Unit>> addProduct(
     ProductEntity productEntity, {
     required File image,
@@ -28,5 +31,5 @@ abstract class ProductRepo {
     ProductEntity productEntity, {
     required File? image,
   });
-  Future<Either<Failure, Unit>> deleteProduct(String id);
+  Future<Either<Failure, Unit>> deleteProduct(ProductEntity product);
 }

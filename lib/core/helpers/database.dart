@@ -11,21 +11,21 @@ class DatabaseHelper {
     return _database!;
   }
 
-  static Future<void> createUpdatedAtTrigger(
-    Database db,
-    String tableName,
-  ) async {
-    await db.execute('''
-    CREATE TRIGGER update_${tableName}_updated_at
-    AFTER UPDATE ON $tableName
-    FOR EACH ROW
-    BEGIN
-      UPDATE $tableName
-      SET updated_at = CURRENT_TIMESTAMP
-      WHERE id = OLD.id;
-    END;
-  ''');
-  }
+  // static Future<void> createUpdatedAtTrigger(
+  //   Database db,
+  //   String tableName,
+  // ) async {
+  //   await db.execute('''
+  //   CREATE TRIGGER update_${tableName}_updated_at
+  //   AFTER UPDATE ON $tableName
+  //   FOR EACH ROW
+  //   BEGIN
+  //     UPDATE $tableName
+  //     SET updated_at = CURRENT_TIMESTAMP
+  //     WHERE id = OLD.id;
+  //   END;
+  // ''');
+  // }
 
   static Future<Database> _initDatabase() async {
     final dbPath = await getDatabasesPath();
@@ -49,8 +49,8 @@ class DatabaseHelper {
           name TEXT NOT NULL,
           price INTEGER NOT NULL,
           notes TEXT,
-          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
         )
       ''');
 
@@ -58,10 +58,8 @@ class DatabaseHelper {
         await db.execute('''
         CREATE TABLE transactions (
           id TEXT PRIMARY KEY,
-          quantity INTEGER NOT NULL,
-          price INTEGER NOT NULL,
-          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
         )
       ''');
 
@@ -77,8 +75,8 @@ class DatabaseHelper {
           quantity INTEGER NOT NULL,
           price INTEGER NOT NULL,
 
-          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
 
           FOREIGN KEY (transaction_id)
             REFERENCES transactions(id)
@@ -91,9 +89,9 @@ class DatabaseHelper {
       ''');
 
         // Trigger updated_at
-        await createUpdatedAtTrigger(db, 'transactions');
-        await createUpdatedAtTrigger(db, 'products');
-        await createUpdatedAtTrigger(db, 'transaction_items');
+        // await createUpdatedAtTrigger(db, 'transactions');
+        // await createUpdatedAtTrigger(db, 'products');
+        // await createUpdatedAtTrigger(db, 'transaction_items');
       },
     );
   }

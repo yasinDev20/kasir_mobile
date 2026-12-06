@@ -3,19 +3,21 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:kasir_mobile/core/helpers/currency_formatter.dart';
 import 'package:kasir_mobile/core/widgets/widgets.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:kasir_mobile/l10n/app_localizations.dart';
 
 import 'package:kasir_mobile/features/products/domain/entities/product_entity.dart';
 import 'package:kasir_mobile/features/products/presentation/bloc/products_bloc.dart';
 
-enum Mode { add, edit }
+enum PageMode { add, edit }
 
 class ProductDetailPage extends StatefulWidget {
   const ProductDetailPage({super.key, required this.pageMode, this.product});
 
-  final Mode pageMode;
+  final PageMode pageMode;
   final ProductEntity? product;
 
   @override
@@ -37,10 +39,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   void initState() {
     super.initState();
 
-    if (widget.pageMode == Mode.edit) {
+    if (widget.pageMode == PageMode.edit) {
       final product = widget.product!;
       nameController.text = product.name;
-      priceController.text = product.price.toString();
+      priceController.text = CurrencyFormatter.rupiah(product.price);
       notesController.text = product.notes;
     }
   }
@@ -67,10 +69,12 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   }
 
   Future<void> saveProduct() async {
-    if (selectedImage == null && widget.pageMode == Mode.add) {
+    if (selectedImage == null && widget.pageMode == PageMode.add) {
       setState(() {
         imageError = 'Gambar wajib ditambahkan';
       });
+    } else {
+      imageError = null;
     }
 
     if (!_formKey.currentState!.validate() || imageError != null) return;
@@ -80,14 +84,16 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     final product = ProductEntity(
       id: widget.product?.id,
       name: nameController.text.trim(),
-      price: int.parse(priceController.text),
+      price: CurrencyFormatter.parseRupiah(priceController.text),
       notes: notesController.text.trim(),
       imagePath: widget.product?.imagePath,
-      createdAt: widget.pageMode == Mode.edit ? widget.product!.createdAt : now,
+      createdAt: widget.pageMode == PageMode.edit
+          ? widget.product!.createdAt
+          : now,
       updatedAt: now,
     );
 
-    if (widget.pageMode == Mode.add) {
+    if (widget.pageMode == PageMode.add) {
       context.read<ProductsBloc>().add(
         AddProductEvent(product: product, image: selectedImage!),
       );
@@ -124,12 +130,21 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.pageMode == Mode.add ? 'Tambah produk' : 'Edit produk',
+          widget.pageMode == PageMode.add ? 'Tambah produk' : 'Edit produk',
         ),
       ),
       body: SingleChildScrollView(
         child: BlocConsumer<ProductsBloc, ProductsState>(
           listener: (context, state) {
+            if (state.status == ProductsStatus.failure) {
+              showMySnackbar(
+                context: context,
+                text:
+                    state.failure?.message(AppLocalizations.of(context)!) ??
+                    'Error',
+                color: SnackbarColor.erorr,
+              );
+            }
             if (state.status == ProductsStatus.addProduct) {
               showMySnackbar(
                 context: context,
@@ -143,6 +158,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 text: 'Berhasil mengedit ${nameController.text.trim()}',
                 color: SnackbarColor.success,
               );
+
+              context.pop();
             }
             if (state.status == ProductsStatus.deleteProduct) {
               showMySnackbar(
@@ -150,6 +167,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                 text: 'Berhasil menghapus ${nameController.text.trim()}',
                 color: SnackbarColor.erorr,
               );
+
+              context.pop();
             }
           },
           builder: (context, state) {
@@ -196,6 +215,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
                     TextFormField(
                       validator: FormBuilderValidators.required(),
+
                       controller: nameController,
                       decoration: const InputDecoration(
                         labelText: 'Nama',
@@ -204,7 +224,8 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     ),
 
                     TextFormField(
-                      validator: FormBuilderValidators.numeric(),
+                      inputFormatters: [CurrencyFormatter.inputRupiah()],
+                      validator: FormBuilderValidators.required(),
                       controller: priceController,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
@@ -222,7 +243,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                       ),
                     ),
 
-                    if (widget.pageMode == Mode.add)
+                    if (widget.pageMode == PageMode.add)
                       FilledButton(
                         onPressed: state.status != ProductsStatus.loading
                             ? saveProduct
@@ -234,13 +255,17 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                         ),
                       ),
 
-                    if (widget.pageMode == Mode.edit)
+                    if (widget.pageMode == PageMode.edit)
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           FilledButton(
                             onPressed: state.status != ProductsStatus.loading
-                                ? () {}
+                                ? () {
+                                    context.read<ProductsBloc>().add(
+                                      DeleteProductEvent(widget.product!),
+                                    );
+                                  }
                                 : null,
                             style: const ButtonStyle(
                               backgroundColor: WidgetStatePropertyAll(
@@ -253,7 +278,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                             onPressed: state.status != ProductsStatus.loading
                                 ? saveProduct
                                 : null,
-                            child: const Text('Simpan perubahan'),
+                            child: const Text('Edit'),
                           ),
                         ],
                       ),

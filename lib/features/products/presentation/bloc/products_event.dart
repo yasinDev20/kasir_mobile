@@ -47,9 +47,9 @@ class EditProductEvent extends ProductsEvent {
 }
 
 class DeleteProductEvent extends ProductsEvent {
-  final String id;
-  const new(this.id);
+  final ProductEntity product;
+  const new(this.product);
 
   @override
-  List<Object> get props => [id];
+  List<Object> get props => [product];
 }

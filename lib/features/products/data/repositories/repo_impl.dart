@@ -46,11 +46,11 @@ class ProductRepoImpl extends ProductRepo {
       } else {
         imagePath = productEntity.imagePath!;
       }
-      await localDatasource.addProduct(
+      await localDatasource.editProduct(
         ProductModel.fromEntity(
           imagePath: imagePath,
           productEntity,
-          id: Uuid().v7(),
+          id: productEntity.id!,
         ),
       );
       return unit;
@@ -58,9 +58,12 @@ class ProductRepoImpl extends ProductRepo {
   }
 
   @override
-  Future<Either<Failure, Unit>> deleteProduct(String id) {
-    // TODO: implement deleteProduct
-    throw UnimplementedError();
+  Future<Either<Failure, Unit>> deleteProduct(ProductEntity product) {
+    return runCatching(() async {
+      await localDatasource.deleteImage(product.imagePath!);
+      await localDatasource.deleteProduct(product.id!);
+      return unit;
+    });
   }
 
   @override
@@ -103,9 +106,15 @@ class ProductRepoImpl extends ProductRepo {
   }
 
   @override
-  Future<Either<Failure, List<ProductEntity>>> getProducts() {
+  Future<Either<Failure, List<ProductEntity>>> getProducts({
+    required int limit,
+    required int offset,
+  }) {
     return runCatching(() async {
-      final result = await localDatasource.getProducts();
+      final result = await localDatasource.getProducts(
+        limit: limit,
+        offset: offset,
+      );
       return result.map((e) => e.toEntity()).toList();
     });
   }

@@ -59,7 +59,6 @@ class TransactionModel extends Equatable {
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
       'id': id,
-      'transaction_items': transactionItems.map((x) => x.toMap()).toList(),
       'created_at': createdAt.toUtc().toIso8601String(),
       'updated_at': updatedAt.toUtc().toIso8601String(),
     };

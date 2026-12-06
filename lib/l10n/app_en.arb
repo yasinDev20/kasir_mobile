@@ -1,0 +1,59 @@
+{
+    "appName": "Cashier Mobile",
+    "products": "Products",
+    "addProduct": "Add product",
+    "editProduct": "Edit product",
+    "deleteProduct": "Delete product",
+    "productName": "Product name",
+    "price": "Price",
+    "save": "Save",
+    "cancel": "Cancel",
+    "success": "Success",
+    "failed": "Failed",
+    "productAdded": "Product added successfully",
+    "productUpdated": "Product updated successfully",
+    "productDeleted": "Product deleted successfully",
+
+    
+    "platformError": "Platform error ({code})",
+    "@platformError": {
+        "placeholders": {
+            "code": {
+                "type": "String"
+            }
+        }
+    },
+    "noInternet": "No internet connection. Please check your network and try again.",
+    "connectionTimeout": "The connection timed out. Please try again.",
+    "invalidCredential": "Invalid email or password.",
+    "invalidToken": "Your session is invalid. Please sign in again.",
+    "tokenExpired": "Your session has expired. Please sign in again.",
+    "accountDisabled": "Your account has been disabled. Please contact support.",
+    "emailAlreadyInUse": "This email address is already in use.",
+    "userNotFound": "User not found.",
+    "userCancelled": "Sign in was cancelled.",
+    "emailNotVerified": "Please verify your email address before signing in.",
+    "weakPassword": "Your password is too weak. Please choose a stronger password.",
+    "providerDisabled": "This sign-in method is currently unavailable.",
+    "authenticationFailed": "Authentication failed. Please try again.",
+    "permissionDenied": "You do not have permission to perform this action.",
+    "cameraPermissionDenied": "Camera permission is required to use this feature.",
+    "storagePermissionDenied": "Storage permission is required to access files.",
+    "locationPermissionDenied": "Location permission is required to use this feature.",
+    "duplicateData": "This data already exists.",
+    "dataInUse": "This data is currently in use and cannot be removed.",
+    "invalidFormat": "The data format is invalid.",
+    "invalidInput": "The input provided is invalid.",
+    "invalidData": "The provided data is invalid. The selected data may have been deleted.",
+    "cacheNotFound": "No local data was found.",
+    "cacheWriteFailed": "Failed to save data locally.",
+    "internalServerError": "An internal server error occurred. Please try again later.",
+    "serviceUnavailable": "The service is currently unavailable. Please try again later.",
+    "databaseError": "Unable to complete the request due to a database error.",
+    "unauthorized": "You are not authorized to perform this action.",
+    "fileNotFound": "The requested file could not be found.",
+    "fileTooLarge": "The selected file exceeds the maximum allowed size.",
+    "unsupportedFileType": "The selected file type is not supported.",
+    "storageError": "Unable to access file storage. Please try again later.",
+    "unknownError": "Something went wrong. Please try again."
+}

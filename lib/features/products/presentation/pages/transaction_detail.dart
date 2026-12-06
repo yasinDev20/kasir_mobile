@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:kasir_mobile/features/products/domain/entities/transaction_entity.dart';
 import 'package:kasir_mobile/features/products/presentation/widgets/selected_product.dart';
 
-class TransactionDetail extends StatelessWidget {
-  const new({super.key});
+class TransactionDetail extends StatefulWidget {
+  final TransactionEntity transaction;
+  const new({super.key, required this.transaction});
 
+  @override
+  State<TransactionDetail> createState() => _TransactionDetailState();
+}
+
+class _TransactionDetailState extends State<TransactionDetail> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -16,11 +23,32 @@ class TransactionDetail extends StatelessWidget {
           children: [
             //Transaction
             ListView.separated(
-              itemCount: 20,
-              separatorBuilder: (context, index) =>
-                  const SizedBox(height: 12),
+              itemCount: widget.transaction.transactionItems.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
-                return SelectedProduct();
+                final transactionItem =
+                    widget.transaction.transactionItems[index];
+                return SelectedProduct(
+                  transactionItem: transactionItem,
+                  onEdit: (newItem) {
+                    // setState(() {
+                    //   final index = transactionItems.indexWhere(
+                    //     (element) => element.id == newItem.id,
+                    //   );
+
+                    //   if (index != -1) {
+                    //     transactionItems[index] = newItem;
+                    //   }
+                    // });
+                  },
+                  onDelete: (transactionItemId) {
+                    setState(() {
+                      widget.transaction.transactionItems.removeWhere(
+                        (element) => element.id == transactionItemId,
+                      );
+                    });
+                  },
+                );
               },
             ),
             //Total

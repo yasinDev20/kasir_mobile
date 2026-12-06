@@ -1,7 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:kasir_mobile/core/helpers/currency_formatter.dart';
+import 'package:kasir_mobile/features/products/domain/entities/transaction_item_entity.dart';
 
-class SelectedProduct extends StatelessWidget {
-  const new({super.key});
+class SelectedProduct extends StatefulWidget {
+  final TransactionItemEntity transactionItem;
+  final void Function(TransactionItemEntity transactionItem) onEdit;
+  final void Function(String transactionItemId) onDelete;
+
+  const new({
+    super.key,
+    required this.transactionItem,
+    required this.onDelete,
+    required this.onEdit,
+  });
+
+  @override
+  State<SelectedProduct> createState() => _SelectedProductState();
+}
+
+class _SelectedProductState extends State<SelectedProduct> {
+  final TextEditingController quantityController = TextEditingController();
+
+  @override
+  void initState() {
+    quantityController.text = '${widget.transactionItem.quantity}';
+
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    quantityController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,16 +48,21 @@ class SelectedProduct extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Dimsum mentai',
+                    widget.transactionItem.productName,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   Text(
-                    '5 x Rp12.000',
+                    '${widget.transactionItem.quantity} x ${CurrencyFormatter.rupiah(widget.transactionItem.price)}',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
               ),
-              const Text('Rp12.000'),
+              Text(
+                CurrencyFormatter.rupiah(
+                  widget.transactionItem.quantity *
+                      widget.transactionItem.price,
+                ),
+              ),
             ],
           ),
         ),
@@ -43,7 +80,6 @@ class SelectedProduct extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       spacing: 16,
                       children: [
-    
                         //Product name
                         Container(
                           padding: EdgeInsets.all(4),
@@ -54,13 +90,17 @@ class SelectedProduct extends StatelessWidget {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            'Dimsum mentai',
+                            widget.transactionItem.productName,
                             style: Theme.of(context).textTheme.labelLarge,
                           ),
                         ),
 
                         //Textfield
                         TextField(
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          controller: quantityController,
                           decoration: InputDecoration(
                             border: OutlineInputBorder(),
                           ),
@@ -71,14 +111,33 @@ class SelectedProduct extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                             FilledButton(
-                              style: ButtonStyle(backgroundColor: WidgetStatePropertyAll(Colors.red)),
+                            FilledButton(
+                              style: ButtonStyle(
+                                backgroundColor: WidgetStatePropertyAll(
+                                  Colors.red,
+                                ),
+                              ),
                               child: const Text('Hapus'),
-                              onPressed: () {},
+                              onPressed: () {
+                                widget.onDelete(widget.transactionItem.id!);
+                              },
                             ),
                             FilledButton(
                               child: const Text('Edit'),
-                              onPressed: () {},
+                              onPressed: () {
+                                final quantity = int.tryParse(
+                                  quantityController.text,
+                                );
+
+                                if (quantity == null || quantity <= 0) {
+                                  return;
+                                }
+
+                                final updatedItem = widget.transactionItem
+                                    .copyWith(quantity: quantity);
+
+                                widget.onEdit(updatedItem);
+                              },
                             ),
                           ],
                         ),
