@@ -7,13 +7,6 @@ abstract class ProductsEvent extends Equatable {
   List<Object> get props => [];
 }
 
-class AddTransactionEvent extends ProductsEvent {
-  final TransactionEntity transaction;
-  const new(this.transaction);
-
-  @override
-  List<Object> get props => [transaction];
-}
 
 class GetSalesSummaryEvent extends ProductsEvent {
   final String id;

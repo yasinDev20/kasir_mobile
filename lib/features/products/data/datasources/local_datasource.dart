@@ -1,11 +1,10 @@
 import 'dart:io';
 
 import 'package:kasir_mobile/features/products/data/models/product_model.dart';
-import 'package:kasir_mobile/features/products/data/models/transaction_model.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
-abstract class LocalDatasource {
+abstract class ProductLocalDatasource {
   Future<String> saveImage(File selectedImage);
   Future<void> deleteImage(String imagePath);
   Future<void> addProduct(ProductModel product);
@@ -16,13 +15,13 @@ abstract class LocalDatasource {
     required int limit,
     required int offset,
   });
-  Future<void> addTransaction(TransactionModel transaction);
+ 
 }
 
-class LocalDatasourceImpl extends LocalDatasource {
+class ProductLocalDatasourceImpl extends ProductLocalDatasource {
   final Database database;
 
-  LocalDatasourceImpl({required this.database});
+  ProductLocalDatasourceImpl({required this.database});
 
   @override
   Future<void> deleteImage(String imagePath) async {
@@ -69,19 +68,7 @@ class LocalDatasourceImpl extends LocalDatasource {
     );
   }
 
-  @override
-  Future<void> addTransaction(TransactionModel transaction) async {
-    await database.transaction((txn) async {
-      // Insert transaksi utama
-      await txn.insert('transactions', transaction.toMap());
-
-      // Insert seluruh item transaksi
-      for (final item in transaction.transactionItems) {
-        await txn.insert('transaction_items', item.toMap());
-      }
-    });
-  }
-
+ 
   @override
   Future<ProductModel> getProduct(String id) async {
     final result = await database.rawQuery(

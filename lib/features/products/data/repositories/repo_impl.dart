@@ -5,16 +5,14 @@ import 'package:kasir_mobile/core/error/failure.dart';
 import 'package:kasir_mobile/core/helpers/run_catching.dart';
 import 'package:kasir_mobile/features/products/data/datasources/local_datasource.dart';
 import 'package:kasir_mobile/features/products/data/models/product_model.dart';
-import 'package:kasir_mobile/features/products/data/models/transaction_model.dart';
 import 'package:kasir_mobile/features/products/domain/entities/product_entity.dart';
-import 'package:kasir_mobile/features/products/domain/entities/transaction_entity.dart';
 import 'package:kasir_mobile/features/products/domain/repositories/repo.dart';
 import 'package:uuid/uuid.dart';
 
 class ProductRepoImpl extends ProductRepo {
-  final LocalDatasource localDatasource;
+  final ProductLocalDatasource localDataSource;
 
-  new({required this.localDatasource});
+  new({required this.localDataSource});
 
   @override
   Future<Either<Failure, Unit>> addProduct(
@@ -22,8 +20,8 @@ class ProductRepoImpl extends ProductRepo {
     required File image,
   }) {
     return runCatching(() async {
-      final imagePath = await localDatasource.saveImage(image);
-      await localDatasource.addProduct(
+      final imagePath = await localDataSource.saveImage(image);
+      await localDataSource.addProduct(
         ProductModel.fromEntity(
           imagePath: imagePath,
           productEntity,
@@ -42,11 +40,11 @@ class ProductRepoImpl extends ProductRepo {
     return runCatching(() async {
       String imagePath;
       if (image != null) {
-        imagePath = await localDatasource.saveImage(image);
+        imagePath = await localDataSource.saveImage(image);
       } else {
         imagePath = productEntity.imagePath!;
       }
-      await localDatasource.editProduct(
+      await localDataSource.editProduct(
         ProductModel.fromEntity(
           imagePath: imagePath,
           productEntity,
@@ -60,58 +58,21 @@ class ProductRepoImpl extends ProductRepo {
   @override
   Future<Either<Failure, Unit>> deleteProduct(ProductEntity product) {
     return runCatching(() async {
-      await localDatasource.deleteImage(product.imagePath!);
-      await localDatasource.deleteProduct(product.id!);
+      await localDataSource.deleteImage(product.imagePath!);
+      await localDataSource.deleteProduct(product.id!);
       return unit;
     });
   }
 
-  @override
-  Future<Either<Failure, Unit>> addTransaction(
-    TransactionEntity transactionEntity,
-  ) async {
-    final uuid = Uuid();
-    final transactionId = uuid.v7();
 
-    final model = TransactionModel.fromEntity(
-      transactionEntity,
-      id: transactionId,
-    );
-
-    return runCatching(() async {
-      await localDatasource.addTransaction(model);
-
-      return unit;
-    });
-  }
-
-  @override
-  Future<Either<Failure, Unit>> deleteTransaction(String id) {
-    // TODO: implement deleteTransaction
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<Either<Failure, Unit>> editTransaction(
-    TransactionEntity transactionEntity,
-  ) {
-    // TODO: implement editTransaction
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<Either<Failure, ProductEntity>> getProduct(String id) {
-    // TODO: implement getProduct
-    throw UnimplementedError();
-  }
-
+  
   @override
   Future<Either<Failure, List<ProductEntity>>> getProducts({
     required int limit,
     required int offset,
   }) {
     return runCatching(() async {
-      final result = await localDatasource.getProducts(
+      final result = await localDataSource.getProducts(
         limit: limit,
         offset: offset,
       );
@@ -119,12 +80,5 @@ class ProductRepoImpl extends ProductRepo {
     });
   }
 
-  @override
-  Future<Either<Failure, Unit>> getTransactions({
-    required DateTime startDate,
-    required DateTime endDate,
-  }) {
-    // TODO: implement getTransactions
-    throw UnimplementedError();
-  }
+  
 }

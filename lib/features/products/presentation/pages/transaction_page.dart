@@ -6,10 +6,12 @@ import 'package:kasir_mobile/config/routes/route_paths.dart';
 import 'package:kasir_mobile/core/helpers/currency_formatter.dart';
 import 'package:kasir_mobile/core/widgets/widgets.dart';
 import 'package:kasir_mobile/features/products/domain/entities/product_entity.dart';
-import 'package:kasir_mobile/features/products/domain/entities/transaction_entity.dart';
+import 'package:kasir_mobile/features/sales_summary/domain/entities/transaction_entity.dart';
 import 'package:kasir_mobile/features/products/presentation/bloc/products_bloc.dart';
 import 'package:kasir_mobile/features/products/presentation/widgets/product_card.dart';
 import 'package:kasir_mobile/features/products/presentation/widgets/selected_product.dart';
+import 'package:kasir_mobile/features/sales_summary/domain/entities/transaction_item_entity.dart';
+import 'package:kasir_mobile/features/sales_summary/presentation/bloc/sales_summary_bloc.dart';
 import 'package:kasir_mobile/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 
@@ -23,8 +25,9 @@ class TransactionPage extends StatefulWidget {
 class _TransactionPageState extends State<TransactionPage>
     with TickerProviderStateMixin {
   List<ProductEntity> products = [];
+  final List<TransactionItemEntity> transactionItems = [];
 
-  TransactionEntity? transaction;
+  // TransactionEntity? transaction;
   bool isTransactionExpanded = false;
   bool isTransactionPanelVisible = false;
 
@@ -57,9 +60,9 @@ class _TransactionPageState extends State<TransactionPage>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return BlocListener<ProductsBloc, ProductsState>(
+    return BlocListener<SalesSummaryBloc, SalesSummaryState>(
       listener: (context, state) {
-        if (state.status == ProductsStatus.failure) {
+        if (state.status == SalesSummaryStatus.failure) {
           showMySnackbar(
             context: context,
             text:
@@ -68,7 +71,7 @@ class _TransactionPageState extends State<TransactionPage>
             color: SnackbarColor.erorr,
           );
         }
-        if (state.status == ProductsStatus.addTransaction) {
+        if (state.status == SalesSummaryStatus.addTransaction) {
           showMySnackbar(
             context: context,
             text: 'Transaksi berhasil',
@@ -80,7 +83,7 @@ class _TransactionPageState extends State<TransactionPage>
         spacing: 8,
         children: [
           // Transaction panel
-          if (transaction != null)
+          if (transactionItems.isNotEmpty)
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 300),
               reverseDuration: const Duration(milliseconds: 250),
@@ -132,14 +135,12 @@ class _TransactionPageState extends State<TransactionPage>
   }
 
   Widget buildTransactionPanel(ThemeData theme) {
-    final transactionItems = transaction!.transactionItems;
-
-    final totalProduct = transaction!.transactionItems
+    final totalProduct = transactionItems
         .map((item) => item.productId)
         .toSet()
         .length;
 
-    final totalPrice = transaction!.transactionItems.fold<int>(
+    final totalPrice = transactionItems.fold<int>(
       0,
       (total, item) => total + (item.price * item.quantity),
     );
@@ -208,7 +209,6 @@ class _TransactionPageState extends State<TransactionPage>
 
   // Transaction detail
   Widget _buildTransactionDetail({required Key key}) {
-    final transactionItems = transaction!.transactionItems;
     return ListView.separated(
       key: key,
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -218,19 +218,32 @@ class _TransactionPageState extends State<TransactionPage>
         if (index == transactionItems.length) {
           return Align(
             alignment: Alignment.centerRight,
-            child: FilledButton(
-              onPressed: () {
-                context.read<ProductsBloc>().add(
-                  AddTransactionEvent(transaction!),
-                );
+            child:
+                // finish transaction button
+                FilledButton(
+                  onPressed: () {
+                    final transactionId = Uuid().v7();
+                    final newTransactionItems = transactionItems
+                        .map((e) => e.copyWith(transactionId: transactionId))
+                        .toList();
+                    final transaction = TransactionEntity(
+                      id: transactionId,
+                      status: TransactionStatus.completed,
+                      transactionItems: newTransactionItems,
+                      createdAt: DateTime.now(),
+                      updatedAt: DateTime.now(),
+                    );
+                    context.read<SalesSummaryBloc>().add(
+                      AddTransactionEvent(transaction),
+                    );
 
-                setState(() {
-                  isTransactionExpanded = false;
-                  transaction = null;
-                });
-              },
-              child: const Text('Selesai'),
-            ),
+                    setState(() {
+                      isTransactionExpanded = false;
+                      transactionItems.clear();
+                    });
+                  },
+                  child: const Text('Selesai'),
+                ),
           );
         }
 
@@ -244,25 +257,17 @@ class _TransactionPageState extends State<TransactionPage>
 
               if (itemIndex != -1) {
                 transactionItems[itemIndex] = newItem;
-
-                transaction = transaction?.copyWith(
-                  transactionItems: transactionItems,
-                );
               }
               context.pop();
             });
           },
           onDelete: (transactionItemId) {
             setState(() {
-              final updatedItems = transaction?.transactionItems
-                  .where((element) => element.id != transactionItemId)
-                  .toList();
-
-              transaction = transaction?.copyWith(
-                transactionItems: updatedItems,
+              transactionItems.removeWhere(
+                (element) => element.id == transactionItemId,
               );
 
-              if (updatedItems == null) {
+              if (transactionItems.isEmpty) {
                 isTransactionExpanded = false;
               }
             });
@@ -318,16 +323,7 @@ class _TransactionPageState extends State<TransactionPage>
               product: product,
               onAdd: (item) {
                 setState(() {
-                  transaction ??= TransactionEntity(
-                    id: Uuid().v7(),
-                    transactionItems: [],
-                    createdAt: DateTime.now(),
-                    updatedAt: DateTime.now(),
-                  );
-
-                  final items = transaction!.transactionItems;
-
-                  if (items.any(
+                  if (transactionItems.any(
                     (element) => element.productId == item.productId,
                   )) {
                     showMySnackbar(
@@ -338,9 +334,7 @@ class _TransactionPageState extends State<TransactionPage>
                     return;
                   }
 
-                  transaction = transaction!.copyWith(
-                    transactionItems: [...items, item],
-                  );
+                  transactionItems.add(item);
 
                   isTransactionPanelVisible = true;
                 });

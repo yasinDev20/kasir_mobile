@@ -7,14 +7,18 @@ import 'package:go_router/go_router.dart';
 import 'package:kasir_mobile/config/routes/route_paths.dart';
 import 'package:kasir_mobile/core/helpers/currency_formatter.dart';
 import 'package:kasir_mobile/features/products/domain/entities/product_entity.dart';
-import 'package:kasir_mobile/features/products/domain/entities/transaction_item_entity.dart';
+import 'package:kasir_mobile/features/sales_summary/domain/entities/transaction_item_entity.dart';
 import 'package:uuid/uuid.dart';
 
 class ProductCard extends StatefulWidget {
   final ProductEntity product;
   final void Function(TransactionItemEntity transactionItem) onAdd;
 
-  const new({super.key, required this.product, required this.onAdd});
+  const new({
+    super.key,
+    required this.product,
+    required this.onAdd,
+  });
 
   @override
   State<ProductCard> createState() => _ProductCardState();
@@ -69,9 +73,7 @@ class _ProductCardState extends State<ProductCard> {
 
                     //Textfield
                     TextField(
-                      inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       controller: quantityController,
                       decoration: InputDecoration(border: OutlineInputBorder()),
                     ),
@@ -84,7 +86,6 @@ class _ProductCardState extends State<ProductCard> {
                       onPressed: () {
                         final transactionItem = TransactionItemEntity(
                           id: Uuid().v7(),
-                          transactionId: null,
                           productId: widget.product.id!,
                           productName: widget.product.name,
                           quantity: int.parse(quantityController.text),

@@ -3,54 +3,44 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 
-import 'package:kasir_mobile/features/products/data/models/transaction_item_model.dart';
-import 'package:kasir_mobile/features/products/domain/entities/transaction_entity.dart';
-import 'package:uuid/uuid.dart';
+import 'package:kasir_mobile/features/sales_summary/data/models/transaction_item_model.dart';
+import 'package:kasir_mobile/features/sales_summary/domain/entities/transaction_entity.dart';
 
 class TransactionModel extends Equatable {
   final String id;
-  final List<TransactionItemModel> transactionItems;
+  final TransactionStatus status;
   final DateTime createdAt;
   final DateTime updatedAt;
 
   const new({
     required this.id,
-    required this.transactionItems,
+    required this.status,
     required this.createdAt,
     required this.updatedAt,
   });
   @override
   List<Object> get props {
-    return [id, transactionItems, createdAt, updatedAt];
+    return [id, status, createdAt, updatedAt];
   }
 
-  TransactionEntity toEntity() {
+  TransactionEntity toEntity({
+    required List<TransactionItemModel> transactionItems,
+  }) {
     return TransactionEntity(
       id: id,
-
-      transactionItems: transactionItems.map((e) => e.toEntity()).toList(),
-
+      status: status,
+      transactionItems: transactionItems
+          .map((item) => item.toEntity())
+          .toList(),
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
   }
 
-  factory TransactionModel.fromEntity(
-    TransactionEntity entity, {
-    required String id,
-  }) {
-    final uuid = Uuid();
+  factory TransactionModel.fromEntity(TransactionEntity entity) {
     return TransactionModel(
-      id: id,
-      transactionItems: entity.transactionItems
-          .map(
-            (e) => TransactionItemModel.fromEntity(
-              e,
-              id: uuid.v7(),
-              transactionId: id,
-            ),
-          )
-          .toList(),
+      id: entity.id,
+      status: entity.status,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
     );
@@ -59,6 +49,7 @@ class TransactionModel extends Equatable {
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
       'id': id,
+      'status': status.name,
       'created_at': createdAt.toUtc().toIso8601String(),
       'updated_at': updatedAt.toUtc().toIso8601String(),
     };
@@ -67,11 +58,7 @@ class TransactionModel extends Equatable {
   factory TransactionModel.fromMap(Map<String, dynamic> map) {
     return TransactionModel(
       id: map['id'] as String,
-      transactionItems: List<TransactionItemModel>.from(
-        (map['transaction_items'] as List<int>).map<TransactionItemModel>(
-          (x) => TransactionItemModel.fromMap(x as Map<String, dynamic>),
-        ),
-      ),
+      status: TransactionStatus.values.byName(map['status'] as String),
       createdAt: DateTime.parse(map['created_at']).toLocal(),
       updatedAt: DateTime.parse(map['updated_at']).toLocal(),
     );

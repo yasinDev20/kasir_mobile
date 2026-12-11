@@ -13,8 +13,8 @@ class TransactionItemEntity extends Equatable {
   final DateTime updatedAt;
 
   const new({
-    required this.id,
-    required this.transactionId,
+    this.id,
+    this.transactionId,
     required this.productId,
     required this.productName,
     required this.quantity,

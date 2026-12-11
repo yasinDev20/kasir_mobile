@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:kasir_mobile/core/error/failure.dart';
 import 'package:kasir_mobile/features/products/domain/entities/product_entity.dart';
-import 'package:kasir_mobile/features/products/domain/entities/transaction_entity.dart';
 import 'package:kasir_mobile/features/products/domain/repositories/repo.dart';
 
 part 'products_event.dart';
@@ -115,15 +114,5 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
       );
     });
 
-    on<AddTransactionEvent>((event, emit) async {
-      emit(state.copyWith(status: ProductsStatus.loading));
-
-      final result = await _productRepo.addTransaction(event.transaction);
-
-      result.fold(
-        (l) => emit(state.copyWith(status: ProductsStatus.failure, failure: l)),
-        (r) => emit(state.copyWith(status: ProductsStatus.addTransaction)),
-      );
-    });
   }
 }

@@ -58,6 +58,7 @@ class DatabaseHelper {
         await db.execute('''
         CREATE TABLE transactions (
           id TEXT PRIMARY KEY,
+          status TEXT NOT NULL,
           created_at TEXT NOT NULL,
           updated_at TEXT NOT NULL
         )

@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 
-import 'package:kasir_mobile/features/products/domain/entities/transaction_item_entity.dart';
+import 'package:kasir_mobile/features/sales_summary/domain/entities/transaction_item_entity.dart';
 
 class TransactionItemModel extends Equatable {
   final String id;
@@ -53,14 +53,10 @@ class TransactionItemModel extends Equatable {
     );
   }
 
-  factory TransactionItemModel.fromEntity(
-    TransactionItemEntity entity, {
-    required String id,
-    required String transactionId,
-  }) {
+  factory TransactionItemModel.fromEntity(TransactionItemEntity entity) {
     return TransactionItemModel(
-      id: id,
-      transactionId: transactionId,
+      id: entity.id!,
+      transactionId: entity.transactionId!,
       productId: entity.productId,
       productName: entity.productName,
       quantity: entity.quantity,
@@ -72,7 +68,7 @@ class TransactionItemModel extends Equatable {
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
-     'id': id,
+      'id': id,
       'transaction_id': transactionId,
       'product_id': productId,
       'product_name': productName,
@@ -86,13 +82,13 @@ class TransactionItemModel extends Equatable {
   factory TransactionItemModel.fromMap(Map<String, dynamic> map) {
     return TransactionItemModel(
       id: map['id'] as String,
-      transactionId: map['transactionId'] as String,
-      productId: map['productId'] as String,
-      productName: map['productName'] as String,
+      transactionId: map['transaction_id'] as String,
+      productId: map['product_id'] as String,
+      productName: map['product_name'] as String,
       quantity: map['quantity'] as int,
       price: map['price'] as int,
-      createdAt: DateTime.parse(map['createdAt'] as String).toLocal(),
-      updatedAt: DateTime.parse(map['updatedAt'] as String).toLocal(),
+      createdAt: DateTime.parse(map['created_at'] as String).toLocal(),
+      updatedAt: DateTime.parse(map['updated_at'] as String).toLocal(),
     );
   }
 

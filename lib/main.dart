@@ -6,12 +6,13 @@ import 'package:kasir_mobile/config/routes/routes.dart';
 import 'package:kasir_mobile/config/theme/theme.dart';
 import 'package:kasir_mobile/core/bloc/app_bloc_observer.dart';
 import 'package:kasir_mobile/features/products/presentation/bloc/products_bloc.dart';
+import 'package:kasir_mobile/features/sales_summary/presentation/bloc/sales_summary_bloc.dart';
 import 'package:kasir_mobile/l10n/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-   if (kDebugMode) {
+  if (kDebugMode) {
     Bloc.observer = AppBlocObserver();
   }
 
@@ -27,7 +28,10 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [BlocProvider(create: (context) => sl<ProductsBloc>())],
+      providers: [
+        BlocProvider(create: (context) => sl<ProductsBloc>()),
+        BlocProvider(create: (context) => sl<SalesSummaryBloc>()),
+      ],
       child: MaterialApp.router(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
