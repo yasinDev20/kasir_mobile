@@ -37,7 +37,6 @@ class MyApp extends StatelessWidget {
         supportedLocales: AppLocalizations.supportedLocales,
         debugShowCheckedModeBanner: false,
         theme: _materialTheme.light(),
-        darkTheme: _materialTheme.dark(),
         themeMode: ThemeMode.system,
         routerConfig: MyRouter.router,
         builder: (context, child) => child!,

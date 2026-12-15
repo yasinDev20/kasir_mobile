@@ -40,6 +40,13 @@ class _SalesSummaryPageState extends State<SalesSummaryPage> {
             color: SnackbarColor.erorr,
           );
         }
+        if (state.status == SalesSummaryStatus.cancelTransaction) {
+          showMySnackbar(
+            context: context,
+            text: 'Berhasil membatalkan transaksi',
+            color: SnackbarColor.success,
+          );
+        }
       },
       builder: (context, state) {
         final transactions = state.transactions;

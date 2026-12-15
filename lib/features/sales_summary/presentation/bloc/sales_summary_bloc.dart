@@ -27,13 +27,22 @@ class SalesSummaryBloc extends Bloc<SalesSummaryEvent, SalesSummaryState> {
     on<CancelTransactionEvent>((event, emit) async {
       emit(state.copyWith(status: SalesSummaryStatus.loading));
 
-      final result = await _salesSummaryRepo.cancelTransaction(event.transactionId);
+      final result = await _salesSummaryRepo.cancelTransaction(
+        event.transactionId,
+      );
 
       result.fold(
         (l) => emit(
           state.copyWith(status: SalesSummaryStatus.failure, failure: l),
         ),
-        (r) => emit(state.copyWith(status: SalesSummaryStatus.addTransaction)),
+        (r) {
+          final now = DateTime.now();
+          final startDate = DateTime(now.year, now.month, now.day);
+          final endDate = startDate.add(const Duration(days: 1));
+
+          emit(state.copyWith(status: SalesSummaryStatus.cancelTransaction));
+          add(GetTransactionsEvent(startDate: startDate, endDate: endDate));
+        },
       );
     });
 

@@ -6,6 +6,7 @@ enum SalesSummaryStatus {
   loading,
   addTransaction,
   getTransactions,
+  cancelTransaction
 }
 
 class SalesSummaryState extends Equatable {

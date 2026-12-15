@@ -14,11 +14,7 @@ class ProductCard extends StatefulWidget {
   final ProductEntity product;
   final void Function(TransactionItemEntity transactionItem) onAdd;
 
-  const new({
-    super.key,
-    required this.product,
-    required this.onAdd,
-  });
+  const new({super.key, required this.product, required this.onAdd});
 
   @override
   State<ProductCard> createState() => _ProductCardState();
@@ -94,6 +90,7 @@ class _ProductCardState extends State<ProductCard> {
                           updatedAt: DateTime.now(),
                         );
                         widget.onAdd(transactionItem);
+                        context.pop();
                       },
                     ),
                   ],
@@ -111,56 +108,62 @@ class _ProductCardState extends State<ProductCard> {
         child: Column(
           spacing: 12,
           children: [
-            //image
-            ClipRRect(
-              borderRadius: BorderRadiusGeometry.circular(8),
-              child: Image.file(File(widget.product.imagePath!)),
+            // image
+            Flexible(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.file(
+                  File(widget.product.imagePath!),
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                ),
+              ),
             ),
-
             //detail
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 8,
-                children: [
-                  Text(
-                    widget.product.name,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 8,
+                  children: [
+                    Text(
+                      widget.product.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
 
-                  Row(
-                    spacing: 10,
-                    children: [
-                      SvgPicture.asset('assets/icons/PiMoneyWavy.svg'),
-                      Flexible(
-                        child: Text(
-                          CurrencyFormatter.rupiah(widget.product.price),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall,
+                    Row(
+                      spacing: 10,
+                      children: [
+                        SvgPicture.asset('assets/icons/PiMoneyWavy.svg'),
+                        Flexible(
+                          child: Text(
+                            CurrencyFormatter.rupiah(widget.product.price),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
 
-                  Row(
-                    spacing: 10,
-                    children: [
-                      SvgPicture.asset('assets/icons/SlBookOpen.svg'),
-                      Flexible(
-                        child: Text(
-                          widget.product.notes,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall,
+                    Row(
+                      spacing: 10,
+                      children: [
+                        SvgPicture.asset('assets/icons/SlBookOpen.svg'),
+                        Flexible(
+                          child: Text(
+                            widget.product.notes,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

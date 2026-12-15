@@ -110,6 +110,7 @@ class _TransactionDetailState extends State<TransactionDetail> {
                   );
 
                   if (result == true && context.mounted) {
+                    context.pop();
                     context.read<SalesSummaryBloc>().add(
                       CancelTransactionEvent(
                         transactionId: widget.transaction.id,

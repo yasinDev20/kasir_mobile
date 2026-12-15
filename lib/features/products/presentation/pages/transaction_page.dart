@@ -308,7 +308,7 @@ class _TransactionPageState extends State<TransactionPage>
             maxCrossAxisExtent: 200,
             crossAxisSpacing: 16,
             mainAxisSpacing: 16,
-            mainAxisExtent: 240,
+            mainAxisExtent: 250,
           ),
           itemCount:
               state.products.length +
@@ -345,4 +345,5 @@ class _TransactionPageState extends State<TransactionPage>
       },
     );
   }
+
 }
