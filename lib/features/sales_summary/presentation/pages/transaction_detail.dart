@@ -59,10 +59,6 @@ class _TransactionDetailState extends State<TransactionDetail> {
                                   style: Theme.of(context).textTheme.bodyMedium,
                                 ),
                                 Text(
-                                  'Diskon : 10%',
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                ),
-                                Text(
                                   'Produk : ${widget.transaction.transactionItems.length} jenis',
                                   style: Theme.of(context).textTheme.bodyMedium,
                                 ),
